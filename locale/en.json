@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Preserve thinking",
+    "description": "Replay earlier reasoning in later model requests so the model keeps its chain of thought. Turn it on or off from the model menu's Preserve thinking switch, or ask the agent with the set_preserve_thinking tool. Reasoning on tool-call turns is always replayed because the DeepSeek API requires it. By default the plugin only affects the deepseek-official provider; add more provider names in its providers config.",
+    "detail": "docs/DETAIL.md"
+  }
+}

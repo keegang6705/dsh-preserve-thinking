@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "保留思考",
+    "description": "在后续模型请求中保留以往回复的推理内容，让模型保持思维链。可在模型菜单的“保留思考”开关中开启或关闭，也可以让智能体调用 set_preserve_thinking 工具。工具调用轮次的推理内容始终会重放，这是 DeepSeek API 的要求。默认只对 deepseek-official 提供方生效；在 providers 配置中添加更多提供方名称即可扩展。"
+  }
+}

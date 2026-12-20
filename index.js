@@ -2,6 +2,7 @@ import { Service } from '@deepseek-ai/cordis'
 import Schema from '@deepseek-ai/schemastery'
 
 const forwarded = new WeakSet()
+const ROUTE_HEADER = 'x-dsh-preserve-thinking'
 
 function hasToolCall(message) {
   return Array.isArray(message.content) && message.content.some((block) => block.type === 'tool-call')
@@ -50,6 +51,45 @@ export default class PreserveThinking extends Service {
       const request = { ...options, messages }
       forwarded.add(request)
       return ctx.llm.stream(request)
+    })
+
+    ctx.inject(['connection'], (scope) => {
+      const snapshot = () => ({ enabled: this.enabled })
+      const json = (body, status = 200) => Response.json(body, {
+        status,
+        headers: { 'cache-control': 'no-store' },
+      })
+      const trusted = (request) => request.headers.get(ROUTE_HEADER) === '1'
+
+      scope.effect(() => scope.connection.fetch.register({
+        path: '/api/dsh-preserve-thinking/state',
+        methods: ['POST'],
+        requestBody: 'buffered',
+        fetch: async (request) => {
+          if (!trusted(request)) return json({ ok: false, error: { message: 'Untrusted request' } }, 403)
+          return json({ ok: true, value: snapshot() })
+        },
+      }), 'preserve-thinking: state route')
+
+      scope.effect(() => scope.connection.fetch.register({
+        path: '/api/dsh-preserve-thinking/set',
+        methods: ['POST'],
+        requestBody: 'buffered',
+        fetch: async (request) => {
+          if (!trusted(request)) return json({ ok: false, error: { message: 'Untrusted request' } }, 403)
+          let body
+          try {
+            body = await request.json()
+          } catch {
+            return json({ ok: false, error: { message: 'Invalid JSON' } }, 400)
+          }
+          if (typeof body?.enabled !== 'boolean') {
+            return json({ ok: false, error: { message: 'enabled must be a boolean' } }, 400)
+          }
+          this.enabled = body.enabled
+          return json({ ok: true, value: snapshot() })
+        },
+      }), 'preserve-thinking: set route')
     })
   }
 }
