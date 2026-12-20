@@ -1,0 +1,9 @@
+- insert:
+    - id: preserve-thinking
+      name: dsh-preserve-thinking
+      config:
+        preserveThinking: true
+        providers:
+          - deepseek-official
+    - id: preserve-thinking-tool
+      name: dsh-preserve-thinking/tool
